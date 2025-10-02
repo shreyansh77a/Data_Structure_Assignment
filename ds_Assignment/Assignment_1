@@ -1,0 +1,161 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+// ------------------------- WeatherRecord ADT -------------------------
+class WeatherRecord {
+public:
+    string date;     
+    string city;
+    double temperature;
+
+    // Single constructor with default arguments
+    WeatherRecord(string d = "", string c = "", double t = -9999) {
+        date = d;
+        city = c;
+        temperature = t;
+    }
+};
+
+// ------------------------- DataStorage Class -------------------------
+class WeatherDataStorage {
+private:
+    int years;
+    int cities;
+    vector<string> cityNames;
+    vector<int> yearList;
+    vector<vector<double>> data; // 2D array: year x city
+
+public:
+    WeatherDataStorage(int y, int c, vector<int> yList, vector<string> cList) {
+        years = y;
+        cities = c;
+        yearList = yList;
+        cityNames = cList;
+        data.resize(years, vector<double>(cities, -9999)); // -9999 sentinel
+    }
+
+    // Insert temperature for given city and year
+    void insert(int year, string city, double temp) {
+        int row = getYearIndex(year);
+        int col = getCityIndex(city);
+        if (row == -1 || col == -1) {
+            cout << "Invalid year or city!" << endl;
+            return;
+        }
+        data[row][col] = temp;
+    }
+
+    // Delete record
+    void remove(int year, string city) {
+        int row = getYearIndex(year);
+        int col = getCityIndex(city);
+        if (row != -1 && col != -1) {
+            data[row][col] = -9999; // mark as sparse
+        }
+    }
+
+    // Retrieve data
+    double retrieve(int year, string city) {
+        int row = getYearIndex(year);
+        int col = getCityIndex(city);
+        if (row != -1 && col != -1) {
+            return data[row][col];
+        }
+        return -9999;
+    }
+
+    // Row-major traversal
+    void rowMajorAccess() {
+        cout << "\nRow-Major Order (Year-wise):\n";
+        for (int i = 0; i < years; i++) {
+            for (int j = 0; j < cities; j++) {
+                cout << setw(8) << data[i][j] << " ";
+            }
+            cout << endl;
+        }
+    }
+
+    // Column-major traversal
+    void columnMajorAccess() {
+        cout << "\nColumn-Major Order (City-wise):\n";
+        for (int j = 0; j < cities; j++) {
+            for (int i = 0; i < years; i++) {
+                cout << setw(8) << data[i][j] << " ";
+            }
+            cout << endl;
+        }
+    }
+
+    // Handle sparse data (print only valid records)
+    void handleSparseData() {
+        cout << "\nSparse Data Handling (Valid records only):\n";
+        for (int i = 0; i < years; i++) {
+            for (int j = 0; j < cities; j++) {
+                if (data[i][j] != -9999) {
+                    cout << "Year: " << yearList[i]
+                         << ", City: " << cityNames[j]
+                         << ", Temp: " << data[i][j] << endl;
+                }
+            }
+        }
+    }
+
+    // Complexity analysis
+    void analyzeComplexity() {
+        cout << "\nComplexity Analysis:\n";
+        cout << "Insert: O(1)\n";
+        cout << "Delete: O(1)\n";
+        cout << "Retrieve: O(1)\n";
+        cout << "Row-Major Access: O(n*m)\n";
+        cout << "Column-Major Access: O(n*m)\n";
+        cout << "Space Complexity: O(n*m)\n";
+    }
+
+private:
+    int getCityIndex(string city) {
+        for (int i = 0; i < cities; i++) {
+            if (cityNames[i] == city) return i;
+        }
+        return -1;
+    }
+
+    int getYearIndex(int year) {
+        for (int i = 0; i < years; i++) {
+            if (yearList[i] == year) return i;
+        }
+        return -1;
+    }
+};
+
+// ------------------------- Main Function -------------------------
+int main() {
+    vector<int> years = {2024, 2025, 2026};
+    vector<string> cities = {"Delhi", "Mumbai", "Chennai"};
+
+    WeatherDataStorage storage(years.size(), cities.size(), years, cities);
+
+    // Insert some data
+    storage.insert(2024, "Delhi", 32.5);
+    storage.insert(2025, "Mumbai", 29.7);
+    storage.insert(2026, "Chennai", 35.2);
+
+    // Traversals
+    storage.rowMajorAccess();
+    storage.columnMajorAccess();
+
+    // Sparse data handling
+    storage.handleSparseData();
+
+    // Retrieve & delete
+    cout << "\nRetrieve Delhi 2024: " << storage.retrieve(2024, "Delhi") << endl;
+    storage.remove(2024, "Delhi");
+    cout << "After deletion -> Delhi 2024: " << storage.retrieve(2024, "Delhi") << endl;
+
+    // Complexity
+    storage.analyzeComplexity();
+
+    return 0;
+}
